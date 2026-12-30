@@ -1,0 +1,9 @@
+[package]
+name = "hankyu"
+version = "0.3.0"
+edition = "2021"
+description = "Tiny server dashboard TUI: sensors, uptime, charts. No slop."
+
+[dependencies]
+ratatui = "0.29"
+crossterm = "0.28"
