@@ -181,10 +181,25 @@ fn main() -> io::Result<()> {
         }
         let (mp, used_mb, total_mb) = mem_percent();
         term.draw(|f| {
+            // Crowsnest-style layout: dark sidebar navigation + overview.
+            let cols = Layout::default().direction(Direction::Horizontal)
+                .constraints([Constraint::Length(22), Constraint::Min(40)])
+                .split(f.area());
+            let nav_items = ["Overview", "Statistics", "Uptime", "Network"];
+            let mut nav = String::from("  Hankyu\n  server lookout\n\n");
+            for (i, item) in nav_items.iter().enumerate() {
+                let marker = if i == tab { ">" } else { " " };
+                nav.push_str(&format!(" {marker} {}. {item}\n", i + 1));
+            }
+            nav.push_str("\n  Tab switch\n  r range\n  q quit\n\n  status: ");
+            nav.push_str(if cpu > 90.0 || mp > 90.0 { "ALERT" } else { "healthy" });
+            f.render_widget(Paragraph::new(nav)
+                .style(Style::default().fg(Color::Green).bg(Color::Black))
+                .block(Block::default().borders(Borders::ALL).title("hankyu")), cols[0]);
             let rows = Layout::default().direction(Direction::Vertical)
                 .constraints([Constraint::Length(3), Constraint::Length(5),
                               Constraint::Length(5), Constraint::Min(5),
-                              Constraint::Length(3)]).split(f.area());
+                              Constraint::Length(3)]).split(cols[1]);
             let title = Paragraph::new(format!(
                 " Hankyu  {}   uptime {}   load {}   q quit",
                 hostname(), uptime(), loadavg()))
@@ -227,7 +242,7 @@ fn main() -> io::Result<()> {
                 _ => format!("Dashboard\nCores: {}   Swap: {:.1}%   Temp: {}\nDisks: {}\nTab/1-4 switch, r range, q quit.",
                     core_count(), swap_percent(), temperatures(), disk_usage()),
             };
-            let tabs = Tabs::new(vec![Line::from("Dashboard"), Line::from("Statistics"),
+            let tabs = Tabs::new(vec![Line::from("Overview"), Line::from("Statistics"),
                 Line::from("Uptime"), Line::from("Network")])
                 .select(tab).highlight_style(Style::default().fg(Color::Green));
             let inner = Layout::default().direction(Direction::Vertical)
